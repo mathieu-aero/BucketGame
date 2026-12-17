@@ -22,7 +22,7 @@ class Bucket:
     def pour_bucket(self, target_bucket):
         while self._water > 0 and target_bucket.get_water() < target_bucket.get_capacity():
             self._water -= 1
-            target_bucket.add_water()
+            target_bucket.add_water(1)
 
     def empty_bucket(self):
         self._water = 0

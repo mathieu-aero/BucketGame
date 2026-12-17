@@ -98,3 +98,16 @@ class Config:
 
     def get_capacities(self):
         return self._capacities
+
+    def get_water_rectangle_coordinates(self, water_levels):
+        water_rectangle_coordinates = []
+        for pos, water_level in zip(self._bucket_x_position, water_levels):
+            if water_level > 0:
+                x1 = pos - self._bucket_width // 2
+                y1 = self._y_table - self._px_per_liter * water_level
+
+                x2 = pos + self._bucket_width // 2
+                y2 = self._y_table
+                water_rectangle_coordinates.append(((x1, y1), (x2, y2)))
+
+        return water_rectangle_coordinates

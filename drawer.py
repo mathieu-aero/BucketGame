@@ -22,9 +22,16 @@ class Drawer:
     def draw_text(self, position, text, color="#bdc3c7"):
         self._canvas.create_text(position, text=text, fill=color, font=("Arial", 10))
 
-
     def draw_graduations(self, graduations):
         for start, end, text_pos, label in graduations:
             self._canvas.create_line(start, end, fill="#95a5a6", width=2)
             self.draw_text(text_pos, label)
 
+    def clear(self):
+        self._canvas.delete("all")
+
+    def draw_water(self, water_coordinates):
+        for coordinates in water_coordinates:
+            top_left, bottom_right = coordinates
+            color = "#3498db"
+            self.draw_rectangle(top_left, bottom_right, fill_color=color)

@@ -1,5 +1,6 @@
 from bucket import Bucket
 
+
 class Game:
     def __init__(self, config):
         self._config = config
