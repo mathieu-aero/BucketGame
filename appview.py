@@ -1,6 +1,5 @@
 import tkinter as tk
 from drawer import Drawer
-from game import Game
 
 class AppView:
     def __init__(self, root, config, game):
@@ -24,8 +23,7 @@ class AppView:
         self._pick_actions = tk.Frame(self._controls_frame, bg="#2c3e50", padx=10, pady=10)
 
         self._pick_buttons = []
-        self._action_buttons = []
-        self._actions_list = ["Fill", "Pour", "Empty"]
+        self._action_buttons = {}
 
         self._buttons_generation()
 
@@ -49,20 +47,18 @@ class AppView:
             button = tk.Button(self._pick_actions, text=label)
             button.config(command=lambda m=action_method, b=button: self._on_action(m, b))
             button.pack(side="left", padx=10, pady=10)
-            self._action_buttons.append(button)
-
-    def _on_select(self, index):
-        self._game.select_bucket(index)
-        print("Bucket picked : ", index)
-        self.render()
+            self._action_buttons[label] = button
 
     def _on_action(self, action_method, clicked_button):
-        print(f"Action launched : {action_method.__name__}", flush=True)
         action_method()
-        for btn in self._action_buttons:
+        for btn in self._action_buttons.values():
             btn.config(highlightbackground="#ecf0f1")
         clicked_button.config(highlightbackground="#3498db")
         self.render()
+
+    def _on_select(self, index):
+            self._game.handle_bucket_click(index)
+            self.render()
 
     def _update_pick_button(self):
         selected_index = self._game.get_selected_index()
@@ -72,8 +68,21 @@ class AppView:
             else:
                 button.config(highlightbackground="#ecf0f1")
 
+    def _update_action_buttons(self):
+        buckets = self._game.get_bucket_list()
+        selected_index = self._game.get_selected_index()
+        selected_bucket = buckets[selected_index]
+
+        if selected_bucket.get_water() == 0:
+            self._action_buttons["Pour"].config(state="disabled")
+            self._action_buttons["Empty"].config(state="disabled")
+        else:
+            self._action_buttons["Pour"].config(state="normal")
+            self._action_buttons["Empty"].config(state="normal")
+
     def render(self):
         self._drawer.draw_table(self._config.get_coordinates())
         self._drawer.draw_bucket(self._config.get_bucket_rectangle_coordinates())
         self._drawer.draw_graduations(self._config.get_bucket_graduation())
         self._update_pick_button()
+        self._update_action_buttons()

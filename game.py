@@ -10,6 +10,8 @@ class Game:
 
         self._selected_index = 0
 
+        self._is_pouring = False
+
     def _bucket_generation(self):
         buckets = []
         for capacity in self._config.get_capacities():
@@ -29,31 +31,41 @@ class Game:
     def get_water_target(self):
         return self._water_target
 
-    def select_bucket(self, index):
-        self._selected_index = index
+    def handle_bucket_click(self, index):
+        if self._is_pouring:
+            self._pour_selected_bucket(index)
+            self._is_pouring = False
+        else:
+            self._selected_index = index
+            self._is_pouring = False
 
     def fill_selected_bucket(self):
         self._buckets_list[self._selected_index].fill_bucket()
         self._moves += 1
+        self._is_pouring = False
 
-    def pour_selected_bucket(self, target_index, amount):
+    def prepare_pour(self):
+        self._is_pouring = True
+
+    def _pour_selected_bucket(self, target_index):
         if target_index != self._selected_index:
             source = self._buckets_list[self._selected_index]
             target = self._buckets_list[target_index]
-            source.pour_bucket(target, amount)
+            source.pour_bucket(target)
             self._moves += 1
 
-
-        self._buckets_list[self._selected_index].pour_bucket()
+    def get_is_pouring(self):
+        return self._is_pouring
 
     def empty_selected_bucket(self):
         self._buckets_list[self._selected_index].empty_bucket()
         self._moves += 1
+        self._is_pouring = False
 
     def get_actions(self):
         return {
             "Fill": self.fill_selected_bucket,
-            "Pour": self.pour_selected_bucket,
+            "Pour": self.prepare_pour,
             "Empty": self.empty_selected_bucket
         }
 
@@ -61,20 +73,13 @@ class Game:
         i = 0
         nbr_of_buckets = len(self._buckets_list)
         game_still_running = True
+        game_won = False
 
         while i < nbr_of_buckets and game_still_running:
             bucket = self._buckets_list[i]
             if bucket.get_water() == self.get_water_target():
                 game_still_running = False
+                game_won = True
             i += 1
 
-        return game_still_running
-
-
-
-
-
-
-
-
-
+        return game_won

@@ -19,17 +19,10 @@ class Bucket:
     def add_water(self, amount):
         self._water += amount
 
-    def pour_bucket(self, target_bucket, amount):
-        amount = min(amount, self._water)
-        no_water_yet_on_the_floor = True
-        while amount > 0:
+    def pour_bucket(self, target_bucket):
+        while self._water > 0 and target_bucket.get_water() < target_bucket.get_capacity():
             self._water -= 1
-            amount -= 1
-            if target_bucket.get_water() < target_bucket.get_capacity():
-                target_bucket.add_water(1)
-            elif no_water_yet_on_the_floor:
-                # Play water music
-                no_water_yet_on_the_floor = False
+            target_bucket.add_water()
 
     def empty_bucket(self):
         self._water = 0
