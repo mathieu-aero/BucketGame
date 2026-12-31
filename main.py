@@ -1,8 +1,5 @@
 import tkinter as tk
 from config import Config
-from appview import AppView
-from game import Game
-from config import Config
 from game import Game
 from appview import AppView
 
