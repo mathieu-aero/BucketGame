@@ -10,8 +10,24 @@ class Game:
         self._moves = 0
 
         self._selected_index = 0
+        self._has_selection = False
 
         self._is_pouring = False
+
+    def has_selection(self):
+        return self._has_selection
+
+    def is_playing(self):
+        return self._has_selection and self.is_won() is False
+
+    def handle_bucket_click(self, index):
+        self._has_selection = True
+        if self._is_pouring:
+            self._pour_selected_bucket(index)
+            self._is_pouring = False
+        else:
+            self._selected_index = index
+            self._is_pouring = False
 
     def _bucket_generation(self):
         buckets = []
@@ -32,21 +48,17 @@ class Game:
     def get_water_target(self):
         return self._water_target
 
-    def handle_bucket_click(self, index):
-        if self._is_pouring:
-            self._pour_selected_bucket(index)
-            self._is_pouring = False
-        else:
-            self._selected_index = index
-            self._is_pouring = False
-
     def fill_selected_bucket(self):
-        self._buckets_list[self._selected_index].fill_bucket()
-        self._moves += 1
-        self._is_pouring = False
+        if self._has_selection:
+            bucket = self._buckets_list[self._selected_index]
+            if bucket.get_water() < bucket.get_capacity():
+                bucket.fill_bucket()
+                self._moves += 1
+            self._is_pouring = False
 
     def prepare_pour(self):
-        self._is_pouring = True
+        if self._has_selection:
+            self._is_pouring = not self._is_pouring
 
     def _pour_selected_bucket(self, target_index):
         if target_index != self._selected_index:
@@ -59,9 +71,18 @@ class Game:
         return self._is_pouring
 
     def empty_selected_bucket(self):
-        self._buckets_list[self._selected_index].empty_bucket()
-        self._moves += 1
-        self._is_pouring = False
+        if self._has_selection:
+            bucket = self._buckets_list[self._selected_index]
+            if bucket.get_water() > 0:
+                bucket.empty_bucket()
+                self._moves += 1
+            self._is_pouring = False
+
+    def are_all_buckets_full(self):
+        for bucket in self._buckets_list:
+            if bucket.get_water() < bucket.get_capacity():
+                return False
+        return True
 
     def get_actions(self):
         return {

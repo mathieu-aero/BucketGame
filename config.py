@@ -7,7 +7,7 @@ class Config:
         self._window_height = self._screen_height // 2
 
         self._canvas_width = self._window_width
-        self._canvas_height = self._window_height * 0.7
+        self._canvas_height = int(self._window_height * 0.65)
 
         self._y_table = self._canvas_height * 0.85
 
@@ -15,10 +15,62 @@ class Config:
 
         self._bucket_width = 80
         self._capacities = [8, 5, 3]
+
+        self._colors = {
+            # Interface & Boutons
+            "canvas_bg": "#1e272e",
+            "controls_bg": "#2c3e50",
+            "text_light": "#ecf0f1",
+            "text_dark": "#2c3e50",
+            "disabled_fg": "#7f8c8d",
+            "victory": "#2ecc71",
+            "fill_bg": "#2980b9",
+            "fill_active": "#3498db",
+            "pour_bg": "#16a085",
+            "pour_active": "#1abc9c",
+            "pouring_bg": "#e67e22",
+            "empty_bg": "#e0565b",
+            "empty_active": "#ff6b6b",
+            # Dessin sur le canevas
+            "table": "#8e5b3e",
+            "bucket_outline": "#95a5a6",
+            "bucket_selected": "#3498db",
+            "water": "#3498db",
+            "graduation_text": "#bdc3c7",
+        }
+
+        # Styles des boutons
+        self._action_btn_style = {
+            "font": ("Arial", 13, "bold"),
+            "width": 11,
+            "pady": 8,
+            "relief": "flat",
+            "cursor": "hand2",
+            "bd": 0,
+            "fg": "#ffffff",
+            "disabledforeground": self._colors["disabled_fg"],
+        }
+
+        self._pick_btn_style = {
+            "font": ("Arial", 12, "bold"),
+            "width": 10,
+            "pady": 6,
+            "relief": "flat",
+            "cursor": "hand2",
+            "bd": 0,
+        }
+
+        self._action_configs = {
+            "Fill": ("💧 Fill", self._colors["fill_bg"], self._colors["fill_active"]),
+            "Pour": ("⬇ Pour", self._colors["pour_bg"], self._colors["pour_active"]),
+            "Empty": ("🗑 Empty", self._colors["empty_bg"], self._colors["empty_active"]),
+        }
+
         self._bucket_x_position = [self._canvas_width * 0.25, self._canvas_width * 0.50, self._canvas_width * 0.75]
         self._bucket_coordinates = []
 
         root.geometry(f"{self._window_width}x{self._window_height}+0+0")
+        root.resizable(False, False)
         root.title("Bucket game")
 
         self._points = self._compute_table_coordinates()
@@ -111,3 +163,15 @@ class Config:
                 water_rectangle_coordinates.append(((x1, y1), (x2, y2)))
 
         return water_rectangle_coordinates
+
+    def get_colors(self):
+        return self._colors
+
+    def get_action_btn_style(self):
+        return self._action_btn_style
+
+    def get_pick_btn_style(self):
+        return self._pick_btn_style
+
+    def get_action_configs(self):
+        return self._action_configs
