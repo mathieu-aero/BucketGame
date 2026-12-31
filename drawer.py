@@ -1,6 +1,7 @@
 class Drawer:
-    def __init__(self, canvas):
+    def __init__(self, canvas, colors):
         self._canvas = canvas
+        self._colors = colors
 
     def draw_line(self, x, y):
         self._canvas.create_line(x, y, fill='#8e5b3e', width=5)
@@ -13,11 +14,10 @@ class Drawer:
     def draw_rectangle(self, top_left, bottom_right, outline_color="#95a5a6", fill_color=""):
         self._canvas.create_rectangle(top_left, bottom_right, outline=outline_color, fill=fill_color, width=3)
 
-    def draw_bucket(self, buckets_coordinates):
-        max_range = len(buckets_coordinates)
-        for i in range(max_range):
-            top_left, bottom_right = buckets_coordinates[i]
-            self.draw_rectangle(top_left, bottom_right)
+    def draw_bucket(self, buckets_coordinates, selected_index=None):
+        for i, (top_left, bottom_right) in enumerate(buckets_coordinates):
+            outline = self._colors["bucket_selected"] if i == selected_index else self._colors["bucket_outline"]
+            self.draw_rectangle(top_left, bottom_right, outline_color=outline)
 
     def draw_text(self, position, text, color="#bdc3c7"):
         self._canvas.create_text(position, text=text, fill=color, font=("Arial", 10))
